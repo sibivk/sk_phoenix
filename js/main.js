@@ -437,7 +437,7 @@ document.querySelectorAll('.nav-links a, .footer-nav a').forEach(link => {
 
   const gifSrc      = img.dataset.gif;
   const poster      = img.src;          // first-frame JPEG
-  const GIF_MS      = 8600;             // 8420 ms actual + small buffer
+  const GIF_MS      = 10200;            // 10000 ms actual + small buffer
   let   playTimer   = null;
 
   function play() {

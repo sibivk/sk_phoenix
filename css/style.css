@@ -1192,8 +1192,9 @@ body:has(button:hover) .cursor {
 /* hide watermark in expanded view */
 .incarnation-card.ic-active .incarnation-bg-name { display: none; }
 
-/* NEHEMIAH — long watermark scaled to stay inside its card */
-.ic-6 .incarnation-bg-name { font-size: clamp(4rem, 7vw, 9.5rem); }
+/* NEHEMIAH — same letter size as the other watermarks; the long word starts
+   at the left and runs off the card's right edge (clipped by overflow:hidden) */
+.ic-6 .incarnation-bg-name { right: auto; left: 0.12em; }
 
 /* image wrapper — right column; controls flex placement and fade-in.
    The ::after vignette overlay paints #000 from the edges inward, covering
@@ -1534,7 +1535,6 @@ body.nav-scrolling .ic-img {
   .ic-4 .incarnation-name { font-size: clamp(2.6rem, 17vw, 4.8rem); }
   .ic-5 .incarnation-name { font-size: clamp(2.4rem, 16vw, 4.6rem); }
   .ic-6 .incarnation-name { font-size: clamp(2.4rem, 14vw, 4.2rem); }
-  .ic-6 .incarnation-bg-name { font-size: clamp(3.4rem, 15vw, 5.6rem); }
 
   .incarnation-bg-name { font-size: clamp(6rem, 28vw, 10rem); }
 

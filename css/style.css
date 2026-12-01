@@ -1502,6 +1502,12 @@ body.nav-scrolling .ic-img {
     align-items: flex-start;
   }
 
+  /* footer links wrap instead of widening the page (black strip on the right) */
+  .footer-nav {
+    flex-wrap: wrap;
+    gap: 1rem 1.6rem;
+  }
+
   .nav-links {
     display: none;
   }

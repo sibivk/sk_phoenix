@@ -1699,3 +1699,32 @@ body.nav-scrolling .ic-img {
   .section-capabilities.avatar-on .capability-item .about-avatar,
   .section-focus.avatar-on .focus-item .about-avatar { margin: 1.2rem auto 0.4rem; }
 }
+
+/* Incarnations: the portrait sits right of the tapped card's name, almost touching it (desktop and phone) */
+.ic-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+.ic-head .incarnation-name { margin-bottom: 0; }
+.section-incarnations .about-avatar {
+  width: 0;
+  height: 0;
+  max-width: none;
+  margin: 0;
+}
+.section-incarnations .about-avatar canvas { width: 100%; height: 100%; }
+.section-incarnations.avatar-on .about-avatar {
+  width: 160px;
+  height: 160px;
+  margin: 0 0 0 0.8rem;
+  opacity: 1;
+  transform: scale(1);
+}
+@media (max-width: 768px) {
+  .section-incarnations.avatar-on .about-avatar {
+    width: min(112px, 28vw);
+    height: min(112px, 28vw);
+    margin: 0 0 0 0.4rem;
+  }
+}

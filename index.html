@@ -80,11 +80,14 @@
   </section>
 
   <section class="section section-about" id="about">
-    <div class="section-inner">
-      <span class="section-label reveal">About</span>
-      <p class="about-text reveal d-3">
+    <div class="section-inner about-inner">
+      <div class="about-avatar" id="aboutAvatar" aria-hidden="true"><canvas id="aboutAvatarCanvas" width="512" height="512"></canvas></div>
+      <div class="about-body">
+      <span class="section-label reveal" role="button" tabindex="0" aria-label="About: listen">About</span>
+      <p class="about-text reveal d-3" tabindex="0">
         A disciplined systems thinker focused on high-complexity architectures, deterministic frameworks, and precision-driven financial and computational logic. Working at the intersection of distributed systems, quantitative modeling, and full-stack book-level engineering; approaching each domain as a structured, rule-based environment governed by state transitions and mathematical constraints.
       </p>
+      </div>
     </div>
   </section>
 
@@ -383,5 +386,6 @@
 
   <script src="js/inkdrop.js" integrity="sha256-lJ0+m96RWJkpIy5a8rSHOwoUbRll2Y2FQAR1aOivDGQ=" crossorigin="anonymous"></script>
   <script src="js/main.js" integrity="sha256-HVVvCqJu2xmnURdBJruotrxqoxj5M1GzhNcJwcYL6ks=" crossorigin="anonymous"></script>
+  <script src="js/avatar.js" integrity="sha256-QLBep/GtOZswsn+YImeX1aTFnhpQeaRpWLBJth/hSmU=" crossorigin="anonymous"></script>
 </body>
 </html>

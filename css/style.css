@@ -1626,3 +1626,61 @@ body.nav-scrolling .ic-img {
 .splash-enter:hover::after {
   width: 80%;
 }
+
+/* ============================
+   ABOUT: TALKING PORTRAIT (js/avatar.js)
+   ============================ */
+.about-inner {
+  display: flex;
+  align-items: flex-start;
+}
+
+.about-body { flex: 1; min-width: 0; }
+
+#about .section-label,
+#about .about-text { cursor: pointer; }
+
+.about-avatar {
+  flex: none;
+  width: 0;
+  height: 192px;              /* 2 inches */
+  margin-right: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: width 0.5s ease, margin 0.5s ease, opacity 0.4s ease, transform 0.5s ease;
+}
+
+.about-avatar canvas {
+  display: block;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.35);
+  box-sizing: border-box;
+}
+
+.section-about.avatar-on .about-avatar {
+  width: 192px;
+  margin-right: 3rem;
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (max-width: 768px) {
+  .about-inner { flex-direction: column; }
+  .about-avatar {
+    width: 192px;
+    max-width: 50vw;
+    height: 0;
+    margin: 0 auto;
+  }
+  .about-avatar canvas { width: 100%; height: auto; aspect-ratio: 1; }
+  .section-about.avatar-on .about-avatar {
+    width: 192px;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0 auto 2.5rem;
+  }
+}

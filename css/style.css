@@ -1630,12 +1630,14 @@ body.nav-scrolling .ic-img {
 /* ============================
    ABOUT: TALKING PORTRAIT (js/avatar.js)
    ============================ */
-.about-inner {
+.about-inner,
+.cap-inner {
   display: flex;
   align-items: flex-start;
 }
 
-.about-body { flex: 1; min-width: 0; }
+.about-body,
+.cap-body { flex: 1; min-width: 0; }
 
 #about .section-label,
 #about .about-text { cursor: pointer; }
@@ -1661,7 +1663,8 @@ body.nav-scrolling .ic-img {
   box-sizing: border-box;
 }
 
-.section-about.avatar-on .about-avatar {
+.section-about.avatar-on .about-avatar,
+.section-capabilities.avatar-on .about-avatar {
   width: 192px;
   margin-right: 3rem;
   opacity: 1;
@@ -1669,7 +1672,8 @@ body.nav-scrolling .ic-img {
 }
 
 @media (max-width: 768px) {
-  .about-inner { flex-direction: column; }
+  .about-inner,
+  .cap-inner { flex-direction: column; }
   .about-avatar {
     width: 192px;
     max-width: 50vw;
@@ -1677,10 +1681,13 @@ body.nav-scrolling .ic-img {
     margin: 0 auto;
   }
   .about-avatar canvas { width: 100%; height: auto; aspect-ratio: 1; }
-  .section-about.avatar-on .about-avatar {
+  .section-about.avatar-on .about-avatar,
+  .section-capabilities.avatar-on .about-avatar {
     width: 192px;
     height: auto;
     aspect-ratio: 1;
     margin: 0 auto 2.5rem;
   }
+  /* Capabilities on phones: the portrait sits inside the tapped item, above its text */
+  .section-capabilities.avatar-on .capability-item .about-avatar { margin: 1.2rem auto 0.4rem; }
 }

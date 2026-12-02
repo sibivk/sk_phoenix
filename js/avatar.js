@@ -19,8 +19,26 @@
   img.src = 'assets/newme.png';
   const phone = window.matchMedia('(max-width: 768px)');
 
-  // iPhone/iPad Safari ignores audio.volume (always 1), so there the music pauses instead of fading.
+  // iPhone/iPad Safari ignores audio.volume (always 1), so there the music is faded through a Web Audio gain
+  // instead (set up on the first tap, as iOS wants); only if that fails does it pause.
   const canFade = (() => { const v = bg.volume; bg.volume = 0.31; const ok = Math.abs(bg.volume - 0.31) < 0.01; bg.volume = v; return ok; })();
+  let actx = null, gain = null;
+  function webGain() {
+    if (!gain && !actx) {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        const g = actx.createGain();
+        actx.createMediaElementSource(bg).connect(g).connect(actx.destination);
+        gain = g;
+        // iOS suspends the context in the background; wake it when the page is back
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && actx.state !== 'running') actx.resume().catch(() => {}); });
+      } catch (e) { gain = null; }
+    }
+    if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+    return gain;
+  }
+  const level = v => { if (v === undefined) return canFade ? bg.volume : gain.gain.value; if (canFade) bg.volume = v; else gain.gain.value = v; };
 
   // Portrait area shown in the circle (1024 px source) and the mouth/jaw (same numbers as the sample)
   const CROP = { x: 100, y: 0, s: 860 };
@@ -54,10 +72,10 @@
 
   function fadeTo(target, ms) {
     clearInterval(fadeT);
-    const from = bg.volume, t0 = performance.now();
+    const from = level(), t0 = performance.now();
     fadeT = setInterval(() => {
       const p = Math.min(1, (performance.now() - t0) / ms);
-      bg.volume = from + (target - from) * p;
+      level(from + (target - from) * p);
       if (p >= 1) clearInterval(fadeT);
     }, 30);
   }
@@ -80,7 +98,7 @@
     if (fromSilence) {
       musicWasOn = !bg.paused;
       if (musicWasOn) {
-        if (canFade) { musicVol = bg.volume; fadeTo(musicVol * 0.12, 600); }
+        if (canFade || webGain()) { musicVol = level(); fadeTo(musicVol * 0.12, 600); }
         else bg.pause();
       }
     }
@@ -104,7 +122,7 @@
     sp.section.classList.remove('avatar-on');
     if (switching) return;
     if (musicWasOn) {
-      if (canFade) { if (hidden) { clearInterval(fadeT); bg.volume = musicVol; } else fadeTo(musicVol, 900); }
+      if (canFade || gain) { if (hidden) { clearInterval(fadeT); level(musicVol); } else fadeTo(musicVol, 900); }
       else if (!hidden) bg.play().catch(() => {});
     }
   }

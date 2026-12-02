@@ -1349,6 +1349,28 @@ body:has(button:hover) .cursor {
   margin-bottom: 3rem;
 }
 
+/* GIF with a dark black vignette: the edges fade fully into the page black */
+.inlab-frame {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.inlab-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.8) 68%, #000 85%);
+  box-shadow: inset 0 0 24px 12px #000;
+  pointer-events: none;
+}
+
+.inlab-gif {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ============================
    FOOTER
    ============================ */

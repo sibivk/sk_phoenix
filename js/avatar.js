@@ -19,9 +19,11 @@
   img.src = 'assets/newme.png';
   const phone = window.matchMedia('(max-width: 768px)');
 
-  // iPhone/iPad Safari ignores audio.volume (always 1), so there the music is faded through a Web Audio gain
+  // iPhone/iPad Safari ignores audio.volume, so there the music is faded through a Web Audio gain
   // instead (set up on the first tap, as iOS wants); only if that fails does it pause.
-  const canFade = (() => { const v = bg.volume; bg.volume = 0.31; const ok = Math.abs(bg.volume - 0.31) < 0.01; bg.volume = v; return ok; })();
+  // Newer iOS reads the set volume back while still ignoring it, so iOS (and iPads that say "Mac") is named outright.
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const canFade = !ios && (() => { const v = bg.volume; bg.volume = 0.31; const ok = Math.abs(bg.volume - 0.31) < 0.01; bg.volume = v; return ok; })();
   let actx = null, gain = null;
   function webGain() {
     if (!gain && !actx) {

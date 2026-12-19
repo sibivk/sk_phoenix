@@ -3,7 +3,8 @@
 // am_echo), background music ducks, then all goes back. The picture itself talks, exactly like the hero sample
 // (zion scripts/talking-face/portrait.py IMG=hero, user 2026-12-19): lips part along the seam where they join, teeth,
 // chin and beard drop with the jaw, mustache lifts, beard hair flutters, head sways and nods (glasses ride along),
-// jacket breathes and shifts. Linked: portrait.py's frame() is the same warp; change one, change the other.
+// jacket breathes and shifts, the shadow in the left lens drifts slowly left and right, and the sweater folds slide with
+// the zip pull, which bobs with the breathing and the voice (portrait.py EYEZIP=1, user 2026-12-19). Linked: portrait.py's frame() is the same warp; change one, change the other.
 (function () {
   // Per recording (assets/<name>-voice.mp3), 30 frames a second, levels 0..62 as 'A'..'9': mouth open, mouth wide
   // ('/' = lips pressed, p/b/m), loudness. Made by zion scripts/talking-face/website_tracks.py (Whisper word times +
@@ -100,6 +101,10 @@
   const X0 = 100, Y0 = 0, OS = 860, SC = 0.343, FPS = 30;
   const MX = 531, MY = 417.7, MC = 7.7, MHW = 118, MB = 0.0258, MWY = 414;
   const FC = [540, 280, 470, 340], YB = [610, 80, 220], MU = [540, 345, 240, 55], CH0 = 492, PX = 520, PY = 1100;
+  // Left-lens shadow and sweater folds (portrait.py EYEZIP): [x, y, rx, ry, toward-zip x, y]
+  const blob = (X, Y, cx, cy, rx, ry) => Math.exp(-(((X - cx) / rx) ** 2) - (((Y - cy) / ry) ** 2));
+  const FOLDS = [[125, 565, 95, 55, 120, 30], [295, 650, 70, 120, 60, 50], [345, 675, 45, 40, 40, 40],
+    [830, 650, 170, 60, -140, 25], [765, 635, 40, 25, -60, 20]];
   const B64 = {};
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, n) => { B64[c] = n; });
   function track(t) {
@@ -128,7 +133,8 @@
     for (let i = 0; i < W * W; i++) src[i] = (0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]) / 255;
     const n = S * S, qx = new Float32Array(S), qy = new Float32Array(S);
     for (let p = 0; p < S; p++) { qx[p] = X0 + (p + 0.5) / f - 0.5; qy[p] = Y0 + (p + 0.5) / f - 0.5; }
-    const face = new Float32Array(n), hair = new Float32Array(n), ra = new Float32Array(n), rb = new Float32Array(n);
+    const face = new Float32Array(n), hair = new Float32Array(n), eye = new Float32Array(n), zip = new Float32Array(n),
+      fdx = new Float32Array(n), fdy = new Float32Array(n), ra = new Float32Array(n), rb = new Float32Array(n);
     for (let y = 0, k = 0; y < S; y++) for (let x = 0; x < S; x++, k++) {
       const X = qx[x], Y = qy[y];
       const edge = Math.hypot((X - FC[0]) / FC[2], (Y - FC[1]) / FC[3]);
@@ -138,17 +144,23 @@
       const chin = Math.min(1, Math.max(0, (Y - CH0) / (30 * SC))) * Math.min(1, Math.max(0, (yb + 20 * SC - Y) / (40 * SC)))
         * Math.min(1, Math.max(0, (500 * SC - Math.abs(X - MX)) / (60 * SC)));
       hair[k] = Math.min(1, must + chin);
+      eye[k] = blob(X, Y, 365, 88, 85, 42) * Math.min(1, Math.max(0, (Y - 50) / 22));   // lens frame above stays put
+      const jk = 1 - face[k];                                      // zip pull moves most, its teeth a little
+      zip[k] = jk * (blob(X, Y, 470, 900, 75, 190) + 0.5 * blob(X, Y, 480, 640, 70, 150));
+      let ax = 0, ay = 0;
+      for (const [cx, cy, rx, ry, vx, vy] of FOLDS) { const m = blob(X, Y, cx, cy, rx, ry), n_ = Math.hypot(vx, vy); ax += m * vx / n_; ay += m * vy / n_; }
+      fdx[k] = jk * ax; fdy[k] = jk * ay;
       const A = (Y / 95 + X / 260) / SC;
       ra[k] = Math.sin(A); rb[k] = Math.cos(A);
     }
-    G = { S, f, W, src, qx, qy, face, hair, ra, rb, out: null };
+    G = { S, f, W, src, qx, qy, face, hair, ra, rb, eye, zip, fdx, fdy, out: null };
     return G;
   }
   const clip = v => (v < 0 ? 0 : v > 1 ? 1 : v);
   // One picture at time t (s) of track tr (null = at rest)
   function draw(canvas, tr, t) {
     const ctx = canvas.getContext('2d');
-    const S = canvas.width, g = setup(S), { f, W, src, qx, qy, face, hair, ra, rb } = g;
+    const S = canvas.width, g = setup(S), { f, W, src, qx, qy, face, hair, ra, rb, eye, zip, fdx, fdy } = g;
     if (!g.out || g.out.width !== S) { g.out = ctx.createImageData(S, S); g.out.data.fill(255); }
     const px = g.out.data;
     const i = tr ? Math.max(0, Math.min(tr.N - 1, Math.floor(t * FPS))) : 0;
@@ -160,6 +172,8 @@
     const hdx = 4 * SC * Math.sin(TAU * t / 6.1), hdy = SC * (3 * Math.sin(TAU * t / 3.7) + 6 * emph);
     const br = 2.5 * SC * Math.sin(TAU * t / 4.2), ramp = SC * (1 + 2.2 * slow);
     const rc = Math.cos(TAU * t / 2.6), rs = Math.sin(TAU * t / 2.6);
+    const ex = 14 * Math.sin(TAU * t / 8.0);                       // eye shadow: slow drift left <-> right
+    const zp = 7 * Math.sin(TAU * t / 4.2 + 0.6) + 3 * slow, kf = 0.8 * zp / 7 * 6;   // zip bob, folds follow
     const sc = 1 + 0.09 * wd, wn = Math.min(wd, 0), p = 2.6 + 0.6 * wn, hw = (MHW - 12 * SC) * (1 + 0.1 * wn);
     const O = o * 72 * SC, f1 = 260 * SC, f2 = 420 * SC, ur = 230 * SC, pr = 40 * SC;
     const lk = 0.24 + 0.12 * Math.max(wd, 0), flk = (0.6 + 1.6 * env) * 0.6;
@@ -174,7 +188,7 @@
         const hx = ca * cx_ + sa * cy_ + PX, hy = -sa * cx_ + ca * cy_ + PY;
         const rip = ramp * (ra[k] * rc + rb[k] * rs);            // jacket: 30 % of the head move, breathing, ripple
         const jx = X - 0.3 * (X - hx) - rip, jy = Y - 0.3 * (Y - hy) - br - 0.8 * rip;
-        const F = face[k], ux = jx + F * (hx - jx), uy = jy + F * (hy - jy);
+        const F = face[k], ux = jx + F * (hx - jx) - eye[k] * ex - kf * fdx[k], uy = jy + F * (hy - jy) - zp * zip[k] - kf * fdy[k];
         const e = 1 - Math.hypot((ux - MX) / (430 * SC), (uy - MWY) / (190 * SC));
         const mw = e > 0 ? Math.pow(e, 0.7) : 0;
         const mx = ux + mw * ((MX + (ux - MX) / sc) - ux);
